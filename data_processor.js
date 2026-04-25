@@ -132,12 +132,10 @@ class ExcelDataProcessor {
                     const num = Number(value);
                     if (!isNaN(num) && isFinite(num)) {
                         scores.push(num);
+                    } else {
+                        scores.push(0);
                     }
                 }
-            }
-            
-            if (scores.length === 0) {
-                continue;
             }
             
             const avg = scores.reduce((sum, score) => sum + score, 0) / scores.length;
@@ -181,7 +179,7 @@ class ExcelDataProcessor {
                 if (colIndex !== -1) {
                     const value = row[colIndex];
                     const num = Number(value);
-                    if (!isNaN(num) && isFinite(num) && num === 0) {
+                    if ((!isNaN(num) && isFinite(num) && num === 0) || isNaN(num) || !isFinite(num) || value === '' || value === null || value === undefined) {
                         zeroCount++;
                     }
                 }
