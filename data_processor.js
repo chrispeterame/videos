@@ -101,7 +101,16 @@ class ExcelDataProcessor {
     }
     
     getColumnIndex(colName) {
-        return this.columns.indexOf(colName);
+        const normalizedColName = String(colName).trim().toLowerCase();
+        
+        for (let i = 0; i < this.columns.length; i++) {
+            const normalizedColumn = String(this.columns[i]).trim().toLowerCase();
+            if (normalizedColumn === normalizedColName) {
+                return i;
+            }
+        }
+        
+        return -1;
     }
     
     getRawData() {
@@ -135,10 +144,17 @@ class ExcelDataProcessor {
                     } else {
                         scores.push(0);
                     }
+                } else {
+                    scores.push(0);
                 }
             }
             
-            const avg = scores.reduce((sum, score) => sum + score, 0) / scores.length;
+            let avg;
+            if (scores.length === 0) {
+                avg = 0;
+            } else {
+                avg = scores.reduce((sum, score) => sum + score, 0) / scores.length;
+            }
             
             const result = {
                 平均成绩: parseFloat(avg.toFixed(2))
@@ -182,6 +198,8 @@ class ExcelDataProcessor {
                     if ((!isNaN(num) && isFinite(num) && num === 0) || isNaN(num) || !isFinite(num) || value === '' || value === null || value === undefined) {
                         zeroCount++;
                     }
+                } else {
+                    zeroCount++;
                 }
             }
             
