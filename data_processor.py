@@ -96,6 +96,7 @@ class ExcelDataProcessor:
     def calculate_average_scores(self) -> pd.Series:
         """
         计算每位学生的平均成绩
+        注意：空值和非数值将被视为0分处理（没交作业视为0分）
         
         Returns:
             包含学生平均成绩的Series
@@ -103,8 +104,11 @@ class ExcelDataProcessor:
         if self.df is None or not self.score_columns:
             return pd.Series()
         
-        # 计算每行的平均成绩，忽略NaN值
-        avg_scores = self.df[self.score_columns].mean(axis=1)
+        # 将NaN值填充为0（没交作业视为0分）
+        filled_df = self.df[self.score_columns].fillna(0)
+        
+        # 计算每行的平均成绩
+        avg_scores = filled_df.mean(axis=1)
         
         # 构建结果，包含学生信息
         result_data = {}
@@ -119,6 +123,7 @@ class ExcelDataProcessor:
     def detect_abnormal_students(self, zero_threshold: int = 3) -> Tuple[int, pd.DataFrame]:
         """
         检测异常学生（3次及以上0分）
+        注意：空值和非数值将被视为0分处理（没交作业视为0分）
         
         Args:
             zero_threshold: 0分次数阈值，默认为3
@@ -129,8 +134,9 @@ class ExcelDataProcessor:
         if self.df is None or not self.score_columns:
             return 0, pd.DataFrame()
         
-        # 统计每位学生的0分次数
-        zero_counts = (self.df[self.score_columns] == 0).sum(axis=1)
+        # 将NaN值填充为0（没交作业视为0分），然后统计0分次数
+        filled_df = self.df[self.score_columns].fillna(0)
+        zero_counts = (filled_df == 0).sum(axis=1)
         
         # 找出异常学生
         abnormal_mask = zero_counts >= zero_threshold
