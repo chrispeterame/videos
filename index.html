@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel学生成绩可视化工具</title>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .main-header {
+            font-size: 2.5rem;
+            color: #1f77b4;
+            text-align: center;
+            margin-bottom: 2rem;
+            font-weight: bold;
+        }
+        
+        .sub-header {
+            font-size: 1.5rem;
+            color: #2c3e50;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+        
+        .welcome-section {
+            text-align: center;
+            padding: 3rem 0;
+        }
+        
+        .welcome-section h2 {
+            color: #495057;
+            margin-bottom: 2rem;
+        }
+        
+        .welcome-section p {
+            font-size: 1.2rem;
+            color: #6c757d;
+            margin-bottom: 2rem;
+        }
+        
+        .feature-cards {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-top: 3rem;
+        }
+        
+        .feature-card {
+            background-color: #f8f9fa;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 250px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .feature-card h3 {
+            color: #1f77b4;
+            margin-bottom: 1rem;
+        }
+        
+        .feature-card:nth-child(2) h3 {
+            color: #dc3545;
+        }
+        
+        .feature-card:nth-child(3) h3 {
+            color: #ffc107;
+        }
+        
+        .feature-card:nth-child(4) h3 {
+            color: #28a745;
+        }
+        
+        .feature-card p {
+            color: #6c757d;
+            font-size: 0.95rem;
+        }
+        
+        .metric-cards {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+        
+        .metric-card {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #1f77b4;
+        }
+        
+        .metric-label {
+            font-size: 1rem;
+            color: #6c757d;
+            margin-top: 0.5rem;
+        }
+        
+        .warning-card {
+            background-color: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+        
+        .success-card {
+            background-color: #d4edda;
+            border-left: 5px solid #28a745;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+        
+        .error-card {
+            background-color: #f8d7da;
+            border-left: 5px solid #dc3545;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+        
+        .info-card {
+            background-color: #e9ecef;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+        
+        .sidebar {
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .sidebar h3 {
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #495057;
+        }
+        
+        .form-group input[type="file"] {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+        }
+        
+        .form-group select,
+        .form-group input[type="number"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: #1f77b4;
+            color: #fff;
+        }
+        
+        .btn-primary:hover {
+            background-color: #1a659e;
+        }
+        
+        .btn-success {
+            background-color: #28a745;
+            color: #fff;
+        }
+        
+        .btn-success:hover {
+            background-color: #218838;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            color: #495057;
+        }
+        
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 2rem 0;
+        }
+        
+        .slider-container {
+            margin: 1.5rem 0;
+        }
+        
+        .slider-container label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #495057;
+        }
+        
+        .slider-container input[type="range"] {
+            width: 100%;
+            margin: 0.5rem 0;
+        }
+        
+        .slider-value {
+            text-align: center;
+            font-weight: bold;
+            color: #1f77b4;
+            font-size: 1.1rem;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .divider {
+            height: 1px;
+            background-color: #dee2e6;
+            margin: 1.5rem 0;
+        }
+        
+        .instructions {
+            background-color: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-top: 1.5rem;
+        }
+        
+        .instructions h4 {
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+        
+        .instructions ol {
+            padding-left: 1.5rem;
+            color: #495057;
+        }
+        
+        .instructions li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        .checkbox-item:hover {
+            background-color: #dee2e6;
+        }
+        
+        .checkbox-item.selected {
+            background-color: #1f77b4;
+            color: #fff;
+        }
+        
+        .checkbox-item input {
+            margin-right: 0.5rem;
+        }
+        
+        .query-section {
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin: 2rem 0;
+        }
+        
+        .query-form {
+            display: flex;
+            align-items: flex-end;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .query-form .form-group {
+            margin-bottom: 0;
+        }
+        
+        @media (max-width: 768px) {
+            .main-header {
+                font-size: 1.8rem;
+            }
+            
+            .feature-cards {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .metric-cards {
+                flex-direction: column;
+            }
+            
+            .query-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="main-header">📊 Excel学生成绩可视化工具</h1>
+        
+        <div id="welcome-section" class="welcome-section">
+            <h2>👋 欢迎使用Excel学生成绩可视化工具</h2>
+            <p>请上传您的Excel成绩文件开始分析</p>
+            
+            <div class="feature-cards">
+                <div class="feature-card">
+                    <h3>📊 平均成绩</h3>
+                    <p>自动计算每位学生的平均成绩，提供班级整体统计</p>
+                </div>
+                <div class="feature-card">
+                    <h3>⚠️ 异常检测</h3>
+                    <p>自动检测3次及以上0分的异常学生，提供详细名单</p>
+                </div>
+                <div class="feature-card">
+                    <h3>📉 低分分析</h3>
+                    <p>统计低于指定分数的学生占比，支持自定义阈值</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🎯 自定义查询</h3>
+                    <p>输入目标分数，查询超过该分数的学生占比和名单</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="sidebar">
+            <h3>⚙️ 操作面板</h3>
+            
+            <div class="form-group">
+                <label for="fileInput">📁 上传Excel文件</label>
+                <input type="file" id="fileInput" accept=".xlsx, .xls">
+            </div>
+            
+            <div id="column-selection" class="hidden">
+                <h3>🔧 列选择配置</h3>
+                
+                <div class="form-group">
+                    <label for="studentIdCol">选择学号列（可选）</label>
+                    <select id="studentIdCol">
+                        <option value="">无</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="studentNameCol">选择姓名列（可选）</label>
+                    <select id="studentNameCol">
+                        <option value="">无</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>选择成绩列（可多选）</label>
+                    <div id="scoreColumns" class="checkbox-group"></div>
+                </div>
+                
+                <button id="confirmColumns" class="btn btn-primary">确认列选择</button>
+            </div>
+            
+            <div class="divider"></div>
+            
+            <div class="instructions">
+                <h4>📖 使用说明</h4>
+                <ol>
+                    <li>上传Excel格式的学生成绩文件</li>
+                    <li>选择对应的列（学号、姓名、成绩列）</li>
+                    <li>点击"确认列选择"</li>
+                    <li>在主界面查看分析结果</li>
+                </ol>
+            </div>
+            
+            <div class="instructions">
+                <h4>⚠️ 异常学生判定</h4>
+                <p>学生有 <strong>3次及以上</strong> 作业为0分</p>
+                <p>将被标记为"异常学生"</p>
+            </div>
+        </div>
+        
+        <div id="analysis-results" class="hidden">
+            <h2 class="sub-header">📋 原始数据预览</h2>
+            <div class="table-container">
+                <table id="rawDataTable">
+                    <thead></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <p id="dataStats"></p>
+            
+            <h2 class="sub-header">📊 平均成绩分析</h2>
+            <div class="table-container">
+                <table id="avgScoresTable">
+                    <thead></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            
+            <div class="metric-cards">
+                <div class="metric-card">
+                    <div class="metric-value" id="meanScore">-</div>
+                    <div class="metric-label">班级平均分</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="medianScore">-</div>
+                    <div class="metric-label">班级中位数</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="maxScore">-</div>
+                    <div class="metric-label">最高分</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="minScore">-</div>
+                    <div class="metric-label">最低分</div>
+                </div>
+            </div>
+            
+            <h3>平均成绩分布图</h3>
+            <div class="chart-container">
+                <canvas id="histogramChart"></canvas>
+            </div>
+            
+            <div class="chart-container">
+                <canvas id="boxChart"></canvas>
+            </div>
+            
+            <h2 class="sub-header">⚠️ 异常学生分析</h2>
+            
+            <div class="slider-container">
+                <label for="zeroThreshold">0分次数阈值</label>
+                <input type="range" id="zeroThreshold" min="1" max="10" value="3" step="1">
+                <div class="slider-value">当前阈值: <span id="zeroThresholdValue">3</span> 次</div>
+            </div>
+            
+            <div class="metric-cards">
+                <div class="metric-card">
+                    <div class="metric-value" id="abnormalCount" style="color: #28a745">-</div>
+                    <div class="metric-label">异常学生数量</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="abnormalRatio" style="color: #28a745">-</div>
+                    <div class="metric-label">异常学生占比</div>
+                </div>
+            </div>
+            
+            <div id="abnormalStudentsMessage"></div>
+            <div id="abnormalStudentsTableContainer" class="table-container hidden">
+                <table id="abnormalStudentsTable">
+                    <thead></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            
+            <h2 class="sub-header">📉 低分学生分析</h2>
+            
+            <div class="slider-container">
+                <label for="lowScoreThreshold">低分阈值（分）</label>
+                <input type="range" id="lowScoreThreshold" min="0" max="100" value="60" step="5">
+                <div class="slider-value">当前阈值: <span id="lowScoreThresholdValue">60</span> 分</div>
+            </div>
+            
+            <div class="metric-cards">
+                <div class="metric-card">
+                    <div class="metric-value" id="lowScoreCount">-</div>
+                    <div class="metric-label">低分学生数量</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="totalStudents">-</div>
+                    <div class="metric-label">总学生数量</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="lowScoreRatio">-</div>
+                    <div class="metric-label">低分学生占比</div>
+                </div>
+            </div>
+            
+            <div id="lowScoreStudentsTableContainer" class="table-container hidden">
+                <h3>低分学生名单</h3>
+                <table id="lowScoreStudentsTable">
+                    <thead></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            
+            <h2 class="sub-header">📈 成绩分布统计</h2>
+            
+            <div class="chart-container">
+                <canvas id="pieChart"></canvas>
+            </div>
+            
+            <h3>详细统计数据</h3>
+            <div class="metric-cards">
+                <div class="metric-card">
+                    <div class="metric-value" id="distMean">-</div>
+                    <div class="metric-label">平均分</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="distMedian">-</div>
+                    <div class="metric-label">中位数</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="distStd">-</div>
+                    <div class="metric-label">标准差</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="distMin">-</div>
+                    <div class="metric-label">最低分</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="distMax">-</div>
+                    <div class="metric-label">最高分</div>
+                </div>
+            </div>
+            
+            <h3>成绩分段统计</h3>
+            <div class="table-container">
+                <table id="distributionTable">
+                    <thead>
+                        <tr>
+                            <th>等级</th>
+                            <th>人数</th>
+                            <th>占比(%)</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            
+            <div class="query-section">
+                <h2 class="sub-header">🎯 自定义分数查询</h2>
+                
+                <div class="info-card">
+                    输入一个目标分数，查询平均分<strong>超过或等于</strong>该分数的学生占比。
+                </div>
+                
+                <div class="query-form">
+                    <div class="form-group">
+                        <label for="targetScore">请输入目标分数</label>
+                        <input type="number" id="targetScore" min="0" max="100" value="80" step="0.5">
+                    </div>
+                    <button id="queryButton" class="btn btn-primary">查询</button>
+                </div>
+                
+                <div id="queryResults" class="hidden">
+                    <div class="metric-cards">
+                        <div class="metric-card">
+                            <div class="metric-value" id="aboveCount">-</div>
+                            <div class="metric-label">超过 <span id="targetScoreLabel">80</span> 分的学生数</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value" id="aboveTotal">-</div>
+                            <div class="metric-label">总学生数量</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value" id="aboveRatio">-</div>
+                            <div class="metric-label">超过 <span id="targetScoreLabel2">80</span> 分的学生占比</div>
+                        </div>
+                    </div>
+                    
+                    <div id="aboveStudentsTableContainer" class="table-container hidden">
+                        <h3>平均分≥<span id="targetScoreLabel3">80</span>分的学生名单</h3>
+                        <table id="aboveStudentsTable">
+                            <thead></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="data_processor.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
